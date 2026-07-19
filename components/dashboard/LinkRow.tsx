@@ -29,6 +29,7 @@ export function LinkRow({ link }: { link: LinkRecord }) {
   const [isEditing, setIsEditing] = useState(false);
   const [url, setUrl] = useState(link.url);
   const [label, setLabel] = useState(link.label ?? "");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const style = {
@@ -52,7 +53,8 @@ export function LinkRow({ link }: { link: LinkRecord }) {
 
   function handleDelete() {
     startTransition(async () => {
-      await deleteLink(link.id);
+      const result = await deleteLink(link.id);
+      if (!result?.error) setDeleteDialogOpen(false);
     });
   }
 
@@ -119,7 +121,7 @@ export function LinkRow({ link }: { link: LinkRecord }) {
             <Pencil className="h-4 w-4" />
           </Button>
 
-          <AlertDialog>
+          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
             <AlertDialogTrigger
               render={
                 <Button size="icon" variant="ghost" aria-label="Delete link">
