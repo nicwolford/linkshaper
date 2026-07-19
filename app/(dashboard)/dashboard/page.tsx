@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LinkList } from "@/components/dashboard/LinkList";
+import { ShareCard } from "@/components/dashboard/ShareCard";
+import { buildProfileUrl } from "@/lib/utils/profile-url";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -12,7 +14,7 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("plan_id")
+    .select("username, plan_id")
     .eq("id", user.id)
     .single();
 
@@ -30,9 +32,15 @@ export default async function DashboardPage() {
     .eq("profile_id", user.id)
     .order("position", { ascending: true });
 
+  const profileUrl = buildProfileUrl(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    profile.username,
+  );
+
   return (
     <main className="flex min-h-screen flex-col gap-4 p-8">
       <h1 className="text-2xl font-semibold">Your links</h1>
+      <ShareCard profileUrl={profileUrl} />
       <LinkList initialLinks={links ?? []} linkLimit={plan?.link_limit ?? null} />
     </main>
   );
